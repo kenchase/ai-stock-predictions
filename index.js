@@ -84,24 +84,23 @@ async function fetchStockData() {
       tickersArr.map(async (ticker) => {
         const url = `https://scrimba-polygon-worker.kenchase.workers.dev/?ticker=${ticker}&startDate=${dates.startDate}&endDate=${dates.endDate}`;
         const response = await fetch(url);
-        const data = await response.json();
-        const status = await response.status;
-        if (status === 200) {
-          apiMessage.innerText = 'Creating report...';
-          return data;
-        } else {
-          throw new Error('Worker error: ' + data);
+        if (!response.ok) {
+          const errMsg = await response.text();
+          throw new Error('Worker error: ' + errMsg);
         }
+        apiMessage.innerText = 'Creating report...';
+        return response.text();
       })
     );
     fetchReport(stockData.join(''));
   } catch (err) {
     loadingArea.innerText = 'There was an error fetching stock data.';
-    console.error('error: ', err);
+    console.error('error: ', err.message);
   }
 }
 
 async function fetchReport(data) {
+  console.log('Data sent to AI:', data);
   const apiUrl = 'https://green-bar-a88b.kenchase.workers.dev/';
   const messages = {
     instructions: 'You are a trading guru. Given data on share prices over the past 3 days, write a report of no more than 150 words describing the stocks performance and recommending whether to buy, hold or sell. Use the examples provided between ### to set the style your response.',
